@@ -101,6 +101,22 @@ class TestCAPADetection:
         found = any(a.left <= point_iloc < a.right for a in anomalies)
         assert found
 
+    def test_capa_point_anomaly_in_one_of_many_columns(self):
+        """Test a spike in one column is found if the other columns are noise.
+
+        The segment penalty rules out segments, so this tests the point penalty.
+        """
+        point_iloc = 100
+        X = pd.DataFrame(np.random.default_rng(0).standard_normal((200, 10)))
+        X.iloc[point_iloc, 0] = 10.0
+
+        detector = CAPA(segment_penalty=1e6)
+        anomalies = detector.fit_predict(X)["ilocs"]
+
+        assert list(anomalies) == [
+            pd.Interval(point_iloc, point_iloc + 1, closed="left")
+        ]
+
     def test_capa_ignore_point_anomalies(self):
         """Test that ignore_point_anomalies parameter works without error."""
         rng = np.random.default_rng(42)
