@@ -50,8 +50,9 @@ def _penalise_scores_linear(scores, penalty_values):
     """
     penalty_slope = penalty_values[1] - penalty_values[0]
     penalty_intercept = penalty_values[0] - penalty_slope
-    penalised = np.maximum(scores - penalty_slope, 0.0) - penalty_intercept
-    return penalised.sum(axis=1)
+    # the slope is paid per affected column, the intercept once per score
+    savings = np.maximum(scores - penalty_slope, 0.0).sum(axis=1)
+    return savings - penalty_intercept
 
 
 def _penalise_scores_nonlinear(scores, penalty_values):
